@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GlowMatch 妆容顾问</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <section class="hero">
+        <nav class="nav">
+          <div class="brand">✦ GlowMatch</div>
+          <span>AI 摄像头妆容分析</span>
+        </nav>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">专为女生打造的智能化妆顾问</p>
+            <h1>打开摄像头，找到真正适合你的妆容。</h1>
+            <p class="lede">通过面部比例、肤色倾向、五官量感与场景偏好，推荐清透、甜酷、新中式等妆容方案，并拆解底妆、眼妆、腮红和唇妆步骤。</p>
+            <div class="cta-row">
+              <button id="startCamera">📷 开启摄像头</button>
+              <button class="ghost" id="analyzeFace">🪄 生成我的妆容方案</button>
+            </div>
+            <p class="status" id="status">点击开启摄像头，系统会基于脸型、肤色和五官量感给出妆容建议。</p>
+          </div>
+          <div class="camera-card">
+            <div class="camera-frame">
+              <video id="camera" autoplay playsinline muted></video>
+              <img id="snapshot" alt="已捕捉的用户面部预览" hidden />
+              <div class="camera-placeholder" id="placeholder">📷<br />等待摄像头权限</div>
+            </div>
+            <canvas id="canvas" hidden></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="analysis-panel">
+        <div class="report-card glass">
+          <h2>🎨 面部分析</h2>
+          <div class="metric"><div><strong>肤色倾向</strong><span>暖中性调</span></div><div class="bar"><i style="width:82%"></i></div></div>
+          <div class="metric"><div><strong>五官量感</strong><span>中等偏精致</span></div><div class="bar"><i style="width:76%"></i></div></div>
+          <div class="metric"><div><strong>面部线条</strong><span>柔和圆润</span></div><div class="bar"><i style="width:69%"></i></div></div>
+        </div>
+
+        <div class="recommendation glass">
+          <div class="rec-header">
+            <div><p class="eyebrow">最佳匹配</p><h2 id="lookName">清透伪素颜妆</h2></div>
+            <strong id="match">96%</strong>
+          </div>
+          <p class="reason" id="reason"></p>
+          <div class="swatches" id="swatches"></div>
+          <ol id="steps"></ol>
+        </div>
+      </section>
+
+      <section class="lookbook">
+        <h2>💗 可切换妆容灵感</h2>
+        <div class="look-grid" id="lookGrid"></div>
+      </section>
+    </main>
+    <script src="/src/main.js"></script>
+  </body>
+</html>
