@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="GlowMatch 是一个通过摄像头分析脸型、肤色和场景需求，推荐适合妆容与上妆步骤的中文美妆网站。" />
+    <title>GlowMatch 妆容顾问</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="GlowMatch 首页">✦ GlowMatch</a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#analysis">智能分析</a>
+        <a href="#looks">妆容库</a>
+        <a href="#routine">上妆流程</a>
+        <a href="#privacy">隐私说明</a>
+      </nav>
+      <a class="header-cta" href="#analysis">开始体验</a>
+    </header>
+
+    <main id="top">
+      <section class="hero section-pad">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">专为女生打造的智能化妆顾问网站</p>
+            <h1>打开摄像头，找到真正适合你的妆容。</h1>
+            <p class="lede">GlowMatch 会参考你的脸型比例、肤色倾向、五官量感和使用场景，输出一套完整妆容方案：风格定位、配色、底妆、眼妆、腮红、唇妆与补妆建议。</p>
+            <div class="cta-row">
+              <a class="primary-btn" href="#analysis">立即分析</a>
+              <a class="secondary-btn" href="#looks">浏览妆容灵感</a>
+            </div>
+            <dl class="hero-stats" aria-label="网站能力概览">
+              <div><dt>3 秒</dt><dd>生成妆容方向</dd></div>
+              <div><dt>4 类</dt><dd>核心上妆建议</dd></div>
+              <div><dt>100%</dt><dd>本地预览原型</dd></div>
+            </dl>
+          </div>
+          <div class="phone-preview" aria-label="妆容推荐卡片预览">
+            <div class="phone-top"></div>
+            <div class="preview-face">💄</div>
+            <p>今日推荐</p>
+            <h2>清透伪素颜妆</h2>
+            <div class="mini-swatches"><span></span><span></span><span></span></div>
+            <ul>
+              <li>暖中性底妆</li>
+              <li>奶杏色腮红</li>
+              <li>裸粉水光唇</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="analysis section-pad" id="analysis">
+        <div class="section-heading">
+          <p class="eyebrow">Step 01 / Camera Scan</p>
+          <h2>智能妆容分析台</h2>
+          <p>允许摄像头后保持正脸和自然光线，点击生成即可得到适配妆容。没有摄像头权限时，也能先查看示例推荐。</p>
+        </div>
+
+        <div class="analysis-grid">
+          <div class="camera-card">
+            <div class="camera-frame">
+              <video id="camera" autoplay playsinline muted></video>
+              <img id="snapshot" alt="已捕捉的用户面部预览" hidden />
+              <div class="camera-placeholder" id="placeholder">📷<br />等待摄像头权限</div>
+            </div>
+            <canvas id="canvas" hidden></canvas>
+            <div class="camera-actions">
+              <button id="startCamera">开启摄像头</button>
+              <button class="ghost" id="analyzeFace">生成我的妆容方案</button>
+            </div>
+            <p class="status" id="status">点击开启摄像头，系统会基于脸型、肤色和五官量感给出妆容建议。</p>
+          </div>
+
+          <div class="recommendation glass">
+            <div class="rec-header">
+              <div><p class="eyebrow">最佳匹配</p><h3 id="lookName">清透伪素颜妆</h3></div>
+              <strong id="match">96%</strong>
+            </div>
+            <p class="reason" id="reason"></p>
+            <div class="swatches" id="swatches" aria-label="推荐配色"></div>
+            <div class="report-card">
+              <div class="metric"><div><strong>肤色倾向</strong><span id="skinTone">暖中性调</span></div><div class="bar"><i style="width:82%"></i></div></div>
+              <div class="metric"><div><strong>五官量感</strong><span id="featureWeight">中等偏精致</span></div><div class="bar"><i style="width:76%"></i></div></div>
+              <div class="metric"><div><strong>面部线条</strong><span id="faceLine">柔和圆润</span></div><div class="bar"><i style="width:69%"></i></div></div>
+            </div>
+            <ol class="steps" id="steps"></ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="lookbook section-pad" id="looks">
+        <div class="section-heading">
+          <p class="eyebrow">Step 02 / Lookbook</p>
+          <h2>妆容库与场景选择</h2>
+          <p>从通勤、约会、派对和写真场景中快速切换，查看不同风格的核心特点。</p>
+        </div>
+        <div class="look-grid" id="lookGrid"></div>
+      </section>
+
+      <section class="routine section-pad" id="routine">
+        <div class="section-heading">
+          <p class="eyebrow">Step 03 / Routine</p>
+          <h2>完整上妆流程</h2>
+        </div>
+        <div class="routine-grid">
+          <article><span>01</span><h3>底妆校色</h3><p>根据肤色冷暖选择粉底色号，先局部修饰暗沉与泛红，再薄铺全脸。</p></article>
+          <article><span>02</span><h3>眼妆比例</h3><p>结合眼距和眼型判断眼线长度、眼影深浅，让眼神更集中。</p></article>
+          <article><span>03</span><h3>腮红修饰</h3><p>用腮红位置调整中庭比例，圆脸偏斜扫，长脸偏横扫。</p></article>
+          <article><span>04</span><h3>唇色收尾</h3><p>匹配整体色调选择唇泥、唇釉或口红，增强气色与风格记忆点。</p></article>
+        </div>
+      </section>
+
+      <section class="privacy section-pad" id="privacy">
+        <div class="privacy-card">
+          <div>
+            <p class="eyebrow">Privacy First</p>
+            <h2>隐私友好的体验说明</h2>
+          </div>
+          <p>当前版本只在浏览器中调用摄像头并截取本地预览，不会上传你的照片。正式接入 AI 识别服务时，可在这里增加授权弹窗、数据删除入口和隐私政策链接。</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">© 2026 GlowMatch Makeup Advisor · 让妆容建议更简单、更个性化</footer>
+    <script src="/src/main.js"></script>
+  </body>
+</html>
