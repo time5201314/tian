@@ -23,6 +23,22 @@ const looks = [
     reason: '脸部线条柔和，适合用雾面底妆和留白眼妆营造东方清冷感。',
     steps: ['选择半哑光底妆，T 区少量定妆', '眼窝用米茶色大面积打底，不做重截断', '腮红从颧骨向太阳穴斜扫，增加骨相', '豆沙红口红叠加透明唇油，温柔不寡淡'],
   },
+  {
+    name: '落日微醺妆',
+    tag: '派对聚会',
+    match: 86,
+    palette: ['#ffd1b5', '#f08d72', '#8f3f4b'],
+    reason: '暖调肤色适合橘粉和焦糖层次，能让整张脸更有氛围感。',
+    steps: ['蜜桃调隔离提亮面中', '橘棕眼影从睫毛根部向上晕染', '腮红连接眼下与鼻尖，制造微醺感', '焦糖红唇釉薄涂两层，边缘保留柔雾感'],
+  },
+  {
+    name: '韩系水光女团妆',
+    tag: '写真出片',
+    match: 93,
+    palette: ['#ffe1ee', '#ff8eb8', '#6d274f'],
+    reason: '适合想提升镜头表现力的用户，重点强化水光底妆和卧蚕。',
+    steps: ['高光液混入粉底，打造通透底妆', '粉紫色眼影提亮眼中与卧蚕', '细闪点在眼头和鼻梁，镜头下更灵动', '玫粉唇釉叠涂透明唇蜜，增加饱满度'],
+  },
 ];
 
 const elements = {
@@ -49,7 +65,7 @@ function renderLook(look) {
 
 function renderLookbook() {
   elements.lookGrid.innerHTML = looks.map((look, index) => `
-    <button class="look-card" data-index="${index}">
+    <button class="look-card" type="button" data-index="${index}">
       <span>${look.tag}</span>
       <strong>${look.name}</strong>
       <small>${look.reason}</small>
