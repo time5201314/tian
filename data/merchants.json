@@ -1,0 +1,25 @@
+[
+  {
+    "merchant_id": "SL-M001",
+    "name": "Nova Wear Lab",
+    "region": "北美 · 智能穿戴供应链",
+    "specialty": "AI 智能眼镜与日常辅助设备",
+    "logo_mark": "NW",
+    "product_count": 6,
+    "qualification_status": "verified",
+    "cooperation_status": "active",
+    "after_sales_summary": "支持质保和售后政策确认"
+  },
+  {
+    "merchant_id": "SL-M002",
+    "name": "Orbit Audio Tech",
+    "region": "亚洲 · 开放式音频供应链",
+    "specialty": "开放式音频与运动穿戴",
+    "logo_mark": "OA",
+    "product_count": 7,
+    "qualification_status": "verified",
+    "cooperation_status": "active",
+    "after_sales_summary": "支持批量报价和交付跟踪"
+  }
+]
+
