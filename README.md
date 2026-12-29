@@ -1,6 +1,6 @@
 # SmartLink V1
 
-这是 SmartLink 的可分享 MVP 网页。公开页面包含首页、商品目录、商品详情、购买咨询、合作商家和创始人经营后台。
+这是 SmartLink 的可分享 MVP 网页。公开页面包含首页、商品目录、商品详情、购买咨询、合作商家和创始人经营后台。\n\n当前可分享预览：[SmartLink V1 预览](https://raw.githack.com/time5201314/tian/main/index.html)
 
 ## 当前数据架构
 
