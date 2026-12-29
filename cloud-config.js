@@ -1,10 +1,9 @@
 // SmartLink cloud configuration.
-// Product catalog is loaded from /data/*.json by default.
-// Add a Supabase project URL and anon key to persist leads, orders and commissions in the cloud.
 window.SMARTLINK_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://scwzmxngunhmebcbaumv.supabase.co",
+  supabaseAnonKey: "sb_publishable_Q69ixyUwVSJjJ3ALwMpL9g_lJ6waoP0",
   leadTable: "leads",
-  customerTable: "customers"
+  customerTable: "customers",
+  productTable: "products",
+  merchantTable: "merchants"
 };
-
