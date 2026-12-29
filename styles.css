@@ -205,4 +205,23 @@ h1 em, h2 em { color: var(--blue); font-style: normal; }
   .form-grid { grid-template-columns: 1fr; }
   .footer { align-items: flex-start; flex-direction: column; }
 }
+.topbar-actions { align-items: center; display: flex; gap: 10px; }
+.topbar-entry { font-size: 12px; }
+.footer-admin { background: transparent; border: 0; cursor: pointer; font-family: inherit; padding: 0; }
+.entry-modal { max-width: 680px; }
+.entry-modal h2 { font-size: clamp(27px, 4vw, 38px); letter-spacing: -.06em; margin: 12px 0; }
+.entry-grid { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; margin-top: 25px; }
+.entry-card { align-items: flex-start; background: #f3f6f7; border: 1px solid var(--line); border-radius: 16px; display: flex; gap: 14px; padding: 18px; }
+.entry-icon { align-items: center; background: var(--navy); border-radius: 11px; color: var(--lime); display: inline-flex; flex: 0 0 38px; font-size: 19px; height: 38px; justify-content: center; }
+.entry-card h3 { font-size: 16px; margin: 3px 0 7px; }
+.entry-card p, .entry-note { color: var(--muted); font-size: 12px; line-height: 1.7; }
+.entry-card p { min-height: 42px; margin-bottom: 14px; }
+.entry-card .button { font-size: 11px; padding: 11px 14px; }
+.entry-note { margin: 18px 0 0; }
+.data-status { background: #fff8e6; border: 1px solid #ead8a4; border-radius: 12px; color: #735b1f; font-size: 12px; line-height: 1.7; margin: -20px 0 28px; padding: 12px 15px; }
+@media (max-width: 720px) {
+  .topbar-actions { gap: 5px; }
+  .topbar-entry { display: none; }
+  .entry-grid { grid-template-columns: 1fr; }
+}
 

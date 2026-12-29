@@ -1,3 +1,76 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>SmartLink 经营后台</title><link rel="stylesheet" href="styles.css" /></head><body><div class="site-shell"><header class="topbar"><a class="brand" href="index.html#home"><span class="brand-mark">S</span><span><strong>SmartLink</strong><small>经营后台</small></span></a><a class="button button-dark" href="index.html">返回公开页面 ↗</a></header><main class="section-pad" style="padding-top:70px;padding-bottom:100px"><div class="section-heading"><div><span class="section-kicker">FOUNDER WORKSPACE</span><h2>创始人每日工作台</h2></div><p>当前页面读取本浏览器中的演示线索。接入 Supabase 后，改为读取云端线索和订单。</p></div><div class="steps-grid" style="margin-bottom:42px"><article class="step-card"><span>05</span><h3>待处理线索</h3><p id="lead-count">0 条</p></article><article class="step-card"><span>03</span><h3>待审核商品</h3><p>商品资料从 GitHub 数据目录同步</p></article><article class="step-card"><span>02</span><h3>待处理订单</h3><p>等待云端订单表接入</p></article><article class="step-card"><span>01</span><h3>待处理售后</h3><p>接入订单状态后显示</p></article></div><div class="merchant-card" style="display:block"><div class="modal-kicker">LEAD INBOX</div><h3 style="margin:10px 0 16px">购买线索</h3><div id="lead-list"></div></div></main><footer class="footer"><div class="footer-note">SmartLink V1.0 · 云端数据连接完成后启用完整后台</div></footer></div><script>const leads=JSON.parse(localStorage.getItem("smartlink_leads")||"[]");document.querySelector("#lead-count").textContent=`${leads.length} 条`;document.querySelector("#lead-list").innerHTML=leads.length?leads.slice().reverse().map(lead=>`<div style="border-top:1px solid #dbe1e7;padding:15px 0;display:flex;justify-content:space-between;gap:15px"><div><strong>${lead.name}</strong><p style="margin:5px 0;color:#66717d;font-size:12px">${lead.use_case} · ${lead.region} · ${lead.contact_value}</p><small style="color:#66717d">${lead.notes||"无补充说明"}</small></div><span style="color:#2d6cdf;font-size:11px">${new Date(lead.created_at).toLocaleString("zh-CN")}</span></div>`).join(""):`<p style="color:#66717d;font-size:13px">还没有线索。公开页面提交购买需求后，会在这里显示演示记录。</p>`;</script></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartLink 经营后台</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="cloud-config.js"></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="index.html#home"><span class="brand-mark">S</span><span><strong>SmartLink</strong><small>经营后台</small></span></a>
+      <a class="button button-dark" href="index.html">返回公开页面 ↗</a>
+    </header>
+    <main class="section-pad" style="padding-top:70px;padding-bottom:100px">
+      <section id="auth-panel" class="merchant-card" style="max-width:620px;margin:0 auto 42px;display:block">
+        <div class="modal-kicker">FOUNDER ACCESS</div>
+        <h2 style="margin:10px 0 12px">登录经营后台</h2>
+        <p style="color:#66717d;font-size:14px;line-height:1.7">输入已开通的创始人邮箱，SmartLink 会发送一次性登录链接。后台不开放公开注册，客户线索只对已授权账号开放。</p>
+        <form id="login-form" style="margin-top:20px"><label>创始人邮箱<input required type="email" name="email" placeholder="you@example.com" /></label><button class="button button-accent" type="submit">发送登录链接 <span>↗</span></button><p id="auth-status" class="form-status" role="status"></p></form>
+      </section>
+      <section id="workspace" hidden>
+        <div class="section-heading"><div><span class="section-kicker">FOUNDER WORKSPACE</span><h2>创始人每日工作台</h2></div><div style="text-align:right"><p id="workspace-note">云端线索与经营记录</p><button id="logout-button" class="text-link" type="button">退出登录</button></div></div>
+        <p id="workspace-alert" class="form-status" role="status" hidden></p>
+        <div class="steps-grid" style="margin-bottom:42px"><article class="step-card"><span>01</span><h3>待处理线索</h3><p id="lead-count">0 条</p></article><article class="step-card"><span>02</span><h3>待审核商品</h3><p>商品资料从云端商品表读取</p></article><article class="step-card"><span>03</span><h3>待处理订单</h3><p>订单表接入后显示</p></article><article class="step-card"><span>04</span><h3>待处理售后</h3><p>订单状态接入后显示</p></article></div>
+        <div class="merchant-card" style="display:block"><div class="modal-kicker">LEAD INBOX</div><h3 style="margin:10px 0 16px">购买线索</h3><div id="lead-list"></div></div>
+      </section>
+    </main>
+    <footer class="footer"><div class="footer-note">SmartLink V1.0 · 经营后台使用 Supabase Auth 保护客户线索</div></footer>
+  </div>
+  <script>
+    const config = window.SMARTLINK_CONFIG || {};
+    const hasCloud = Boolean(config.supabaseUrl && config.supabaseAnonKey && window.supabase);
+    const client = hasCloud ? window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey) : null;
+    const authPanel = document.querySelector('#auth-panel');
+    const workspace = document.querySelector('#workspace');
+    const authStatus = document.querySelector('#auth-status');
+    const escapeHtml = (value = '') => String(value).replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char]));
+    const localLeads = () => JSON.parse(localStorage.getItem('smartlink_leads') || '[]');
+    function renderLeads(leads, source) {
+      document.querySelector('#lead-count').textContent = `${leads.length} 条`;
+      document.querySelector('#workspace-note').textContent = source === 'cloud' ? '数据来自 Supabase 云端' : '当前为本地演示数据';
+      document.querySelector('#lead-list').innerHTML = leads.length ? leads.map((lead) => `<div style="border-top:1px solid #dbe1e7;padding:15px 0;display:flex;justify-content:space-between;gap:15px"><div><strong>${escapeHtml(lead.name)}</strong><p style="margin:5px 0;color:#66717d;font-size:12px">${escapeHtml(lead.use_case)} · ${escapeHtml(lead.region)} · ${escapeHtml(lead.contact_value)}</p><small style="color:#66717d">${escapeHtml(lead.notes || '无补充说明')}</small></div><span style="color:#2d6cdf;font-size:11px">${new Date(lead.created_at).toLocaleString('zh-CN')}</span></div>`).join('') : '<p style="color:#66717d;font-size:13px">还没有购买线索。</p>';
+    }
+    async function loadWorkspace(session) {
+      authPanel.hidden = true;
+      workspace.hidden = false;
+      const workspaceAlert = document.querySelector('#workspace-alert');
+      workspaceAlert.hidden = true;
+      if (!client || !session) { renderLeads(localLeads().slice().reverse(), 'local'); return; }
+      const { data, error } = await client.from(config.leadTable || 'leads').select('*').order('created_at', { ascending: false });
+      if (error) { workspaceAlert.textContent = '登录成功，但数据库尚未开放已登录账号读取线索的权限。请项目管理员完成数据库授权后刷新。'; workspaceAlert.hidden = false; return; }
+      renderLeads(data || [], 'cloud');
+    }
+    async function init() {
+      if (!client) { authPanel.innerHTML = '<div class="modal-kicker">DEMO MODE</div><h2 style="margin:10px 0 12px">经营后台尚未接入云端</h2><p style="color:#66717d;font-size:14px;line-height:1.7">请先在 cloud-config.js 配置 Supabase。当前页面只显示本浏览器保存的演示线索。</p>'; await loadWorkspace(null); return; }
+      const { data } = await client.auth.getSession();
+      if (data.session) await loadWorkspace(data.session);
+    }
+    document.querySelector('#login-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!client) return;
+      const email = new FormData(event.currentTarget).get('email');
+      authStatus.textContent = '正在发送登录链接…';
+      const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: window.location.href } });
+      authStatus.textContent = error ? '发送失败，请检查邮箱地址后重试。' : '登录链接已发送，请打开邮箱完成登录。';
+    });
+    document.querySelector('#logout-button').addEventListener('click', async () => { if (client) await client.auth.signOut(); window.location.reload(); });
+    if (client) client.auth.onAuthStateChange((_event, session) => { if (session) loadWorkspace(session); });
+    init();
+  </script>
+</body>
+</html>
 

@@ -4,21 +4,82 @@ const state = {
   activeScenario: "all",
   search: "",
   sort: "featured",
-  selectedProduct: null
+  selectedProduct: null,
+  dataSource: "static"
 };
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const money = (value, currency = "USD") => value ? new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(value) : "询价";
 const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[char]));
+const cloudConfig = () => window.SMARTLINK_CONFIG || {};
+const cloudReady = () => Boolean(cloudConfig().supabaseUrl && cloudConfig().supabaseAnonKey && window.supabase);
+const cloudClient = () => cloudReady() ? window.supabase.createClient(cloudConfig().supabaseUrl, cloudConfig().supabaseAnonKey) : null;
+
+function normalizeCloudProduct(product, merchantsById) {
+  const merchant = merchantsById[product.merchant_id] || {};
+  const features = Array.isArray(product.specs?.features) ? product.specs.features : [];
+  return {
+    ...product,
+    merchant_name: merchant.name || "合作商家",
+    short_tag: product.category === "AI 智能眼镜" ? "AI GLASSES" : product.category.toUpperCase(),
+    features,
+    use_cases: Array.isArray(product.use_cases) ? product.use_cases : [],
+    stock_label: product.stock_status === "in_stock" ? "现货" : "需商家确认",
+    is_demo: String(product.source_note || "").includes("演示")
+  };
+}
+
+function normalizeCloudMerchant(merchant, products) {
+  const count = products.filter((product) => product.merchant_id === merchant.merchant_id).length;
+  const logo = merchant.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+  return {
+    ...merchant,
+    logo_mark: logo,
+    specialty: merchant.contact_channel || "智能科技产品供应",
+    after_sales_summary: merchant.after_sales_policy || "售后政策以商家确认结果为准",
+    product_count: count
+  };
+}
 
 async function loadData() {
-  const [products, merchants] = await Promise.all([
+  const [staticProducts, staticMerchants] = await Promise.all([
     fetch("data/products.json").then((response) => response.json()),
     fetch("data/merchants.json").then((response) => response.json())
   ]);
-  state.products = products.filter((item) => item.status === "published");
-  state.merchants = merchants.filter((item) => item.qualification_status === "verified" && item.cooperation_status === "active");
+  state.products = staticProducts.filter((item) => item.status === "published");
+  state.merchants = staticMerchants.filter((item) => item.qualification_status === "verified" && item.cooperation_status === "active");
+  state.dataSource = "static";
+
+  const client = cloudClient();
+  if (client) {
+    const [{ data: cloudProducts, error: productError }, { data: cloudMerchants, error: merchantError }] = await Promise.all([
+      client.from(cloudConfig().productTable || "products").select("*").eq("status", "published").order("created_at", { ascending: false }),
+      client.from(cloudConfig().merchantTable || "merchants").select("*").eq("qualification_status", "verified").eq("cooperation_status", "active")
+    ]);
+    if (!productError && !merchantError) {
+      const merchantsById = Object.fromEntries(cloudMerchants.map((merchant) => [merchant.merchant_id, merchant]));
+      state.products = cloudProducts.map((product) => normalizeCloudProduct(product, merchantsById));
+      state.merchants = cloudMerchants.map((merchant) => normalizeCloudMerchant(merchant, state.products));
+      state.dataSource = "cloud";
+    } else {
+      console.warn("SmartLink cloud catalog unavailable, using bundled catalog", productError || merchantError);
+    }
+  }
+  const dataStatus = $("#data-status");
+  const demoCount = state.products.filter((product) => product.is_demo).length;
+  if (state.dataSource !== "cloud") {
+    dataStatus.textContent = "当前为目录预览：商品和商家资料尚待真实合作信息核验。云端目录读取权限尚未开放，购买需求暂时无法提交到云端。";
+    dataStatus.hidden = false;
+  } else if (!state.products.length) {
+    dataStatus.textContent = "云端目录目前没有已发布商品，创始人需要先完成商品资料录入和审核。";
+    dataStatus.hidden = false;
+  } else if (demoCount) {
+    dataStatus.textContent = `目录中有 ${demoCount} 款演示商品，参数、报价、商家和库存需创始人核实后再用于真实交易。`;
+    dataStatus.hidden = false;
+  } else {
+    dataStatus.hidden = true;
+  }
   renderScenarioFilters();
   renderProducts();
   renderMerchants();
@@ -81,22 +142,27 @@ function openLead(productId = "") {
   const product = state.products.find((item) => item.product_id === productId);
   const title = product ? `告诉我们你对「${product.name}」的需求` : "告诉我们你的购买需求";
   $("#lead-title").textContent = title;
-  $("#form-status").textContent = "";
+  const submitButton = $("#lead-form button[type=submit]");
+  submitButton.disabled = state.dataSource !== "cloud";
+  $("#form-status").textContent = state.dataSource === "cloud" ? "" : "云端尚未开放目录与线索权限。现在提交不会保存任何数据。";
   $("#lead-modal").hidden = false;
 }
 
 function closeModals() { $$(".modal-backdrop").forEach((modal) => { modal.hidden = true; }); }
 function bindCloseButtons() { $$("[data-close-modal]").forEach((button) => button.onclick = closeModals); }
 
+function openEntry() {
+  document.querySelector("#entry-modal").hidden = false;
+}
+
 async function submitLead(form) {
   const values = Object.fromEntries(new FormData(form).entries());
   values.quantity = Number(values.quantity || 1);
   values.created_at = new Date().toISOString();
   values.status = "new";
-  const config = window.SMARTLINK_CONFIG || {};
-  const hasSupabase = config.supabaseUrl && config.supabaseAnonKey && window.supabase;
-  if (hasSupabase) {
-    const client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+  const config = cloudConfig();
+  const client = cloudClient();
+  if (client) {
     const { error } = await client.from(config.leadTable || "leads").insert({
       product_id: values.product_id || null,
       name: values.name,
@@ -111,7 +177,7 @@ async function submitLead(form) {
       created_at: values.created_at
     });
     if (error) throw error;
-    return "已收到你的需求。平台会在 1 个工作日内完成初步匹配。";
+    return "已收到你的需求，线索已经写入云端。平台会在 1 个工作日内完成初步匹配。";
   }
   const leads = JSON.parse(localStorage.getItem("smartlink_leads") || "[]");
   leads.push({ lead_id: `L-${Date.now()}`, ...values, storage: "local_demo" });
@@ -123,6 +189,8 @@ function init() {
   $("#search-input").addEventListener("input", (event) => { state.search = event.target.value; renderProducts(); });
   $("#sort-select").addEventListener("change", (event) => { state.sort = event.target.value; renderProducts(); });
   $$(`[data-open-lead]`).forEach((button) => button.addEventListener("click", () => openLead()));
+  $$(`[data-open-entry]`).forEach((button) => button.addEventListener("click", openEntry));
+  $("[data-entry-catalog]").addEventListener("click", () => { closeModals(); $("#catalog").scrollIntoView({ behavior: "smooth" }); });
   bindCloseButtons();
   $$(".modal-backdrop").forEach((modal) => modal.addEventListener("click", (event) => { if (event.target === modal) closeModals(); }));
   $("#lead-form").addEventListener("submit", async (event) => {

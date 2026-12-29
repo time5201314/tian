@@ -27,13 +27,16 @@
           <a href="#merchants">合作商家</a>
           <a href="#how-it-works">交易流程</a>
         </nav>
-        <button class="button button-dark" data-open-lead>提交购买需求 <span>↗</span></button>
+        <div class="topbar-actions">
+          <button class="button button-ghost topbar-entry" data-open-entry>平台入口</button>
+          <button class="button button-dark" data-open-lead>提交购买需求 <span>↗</span></button>
+        </div>
       </header>
 
       <main>
         <section class="hero section-pad" id="home">
           <div class="hero-copy">
-            <div class="eyebrow"><span class="pulse"></span> 精选智能科技，连接真实供给</div>
+            <div class="eyebrow"><span class="pulse"></span> 整理智能科技，连接商家报价</div>
             <h1>找到真正适合你的<br /><em>智能眼镜。</em></h1>
             <p class="hero-lede">从功能、预算到使用场景，SmartLink 帮你把分散的智能科技产品整理成清晰、可比较、能成交的选择。</p>
             <div class="hero-actions">
@@ -42,25 +45,25 @@
             </div>
             <div class="hero-proof">
               <div class="avatar-stack"><span>SL</span><span>AI</span><span>+</span></div>
-              <p><strong>先跑通一笔交易</strong><br />再把每一次选择做得更简单</p>
+              <p><strong>从一笔咨询开始</strong><br />把商品、商家和后续动作连起来</p>
             </div>
           </div>
           <div class="hero-visual" aria-label="智能眼镜产品展示">
             <div class="orb orb-one"></div>
             <div class="orb orb-two"></div>
             <div class="hero-product-card">
-              <div class="product-card-top"><span>SMART PICK 01</span><span class="status-dot">精选</span></div>
+              <div class="product-card-top"><span>SMARTLINK / DEMO</span><span class="status-dot">样例</span></div>
               <div class="glasses-stage"><div class="glasses-shape"><span></span><span></span><i></i></div></div>
               <div class="hero-product-info"><span class="mini-label">AI GLASSES</span><h3>从第一副开始，找到你的答案</h3><p>通话 · 拍摄 · 开放式音频 · 智能辅助</p></div>
             </div>
-            <div class="float-note note-one"><span class="note-icon">✦</span><div><strong>10+</strong><small>真实商品资料</small></div></div>
-            <div class="float-note note-two"><span class="note-icon">↗</span><div><strong>2</strong><small>合作供货商家</small></div></div>
+              <div class="float-note note-one"><span class="note-icon">✦</span><div><strong>10</strong><small>待核实目录样例</small></div></div>
+            <div class="float-note note-two"><span class="note-icon">↗</span><div><strong>2</strong><small>示例商家资料</small></div></div>
           </div>
         </section>
 
         <section class="trust-strip">
-          <div><span class="strip-number">01</span><span>精选产品资料</span></div>
-          <div><span class="strip-number">02</span><span>真实商家信息</span></div>
+          <div><span class="strip-number">01</span><span>整理产品资料</span></div>
+          <div><span class="strip-number">02</span><span>展示商家信息</span></div>
           <div><span class="strip-number">03</span><span>购买需求撮合</span></div>
           <div><span class="strip-number">04</span><span>交易跟踪服务</span></div>
         </section>
@@ -75,6 +78,7 @@
             <div class="filter-group" id="scenario-filters" aria-label="使用场景筛选"></div>
             <select id="sort-select" aria-label="商品排序"><option value="featured">推荐排序</option><option value="price-asc">价格从低到高</option><option value="newest">最新上架</option></select>
           </div>
+          <p class="data-status" id="data-status" role="status" hidden></p>
           <div class="catalog-layout">
             <aside class="catalog-aside">
               <div class="aside-label">SMARTLINK / 01</div>
@@ -99,7 +103,7 @@
         </section>
 
         <section class="merchants section-pad" id="merchants">
-          <div class="section-heading"><div><span class="section-kicker">PARTNER NETWORK</span><h2>合作商家，真实交付</h2></div><p>公开页面展示经过平台审核的合作信息。最终价格、库存和交付时间以商家确认结果为准。</p></div>
+          <div class="section-heading"><div><span class="section-kicker">PARTNER NETWORK</span><h2>商家资料与供货方向</h2></div><p>当前展示的是目录样例。真实合作资质、报价和交付能力需要创始人逐项确认。</p></div>
           <div class="merchant-grid" id="merchant-grid"></div>
         </section>
 
@@ -109,10 +113,11 @@
         </section>
       </main>
 
-      <footer class="footer"><div class="brand footer-brand"><span class="brand-mark">S</span><span><strong>SmartLink</strong><small>Smart technology, linked.</small></span></div><div class="footer-note">V1.0 · 智能眼镜选品与购买撮合平台</div><a href="admin.html" class="footer-admin">经营后台 ↗</a></footer>
+      <footer class="footer"><div class="brand footer-brand"><span class="brand-mark">S</span><span><strong>SmartLink</strong><small>Smart technology, linked.</small></span></div><div class="footer-note">V1.0 · 智能眼镜选品与购买撮合平台</div><button class="footer-admin" data-open-entry>平台入口 ↗</button></footer>
     </div>
 
     <div class="modal-backdrop" id="detail-modal" hidden><div class="modal detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button class="modal-close" data-close-modal>×</button><div id="detail-content"></div></div></div>
+    <div class="modal-backdrop" id="entry-modal" hidden><div class="modal entry-modal" role="dialog" aria-modal="true" aria-labelledby="entry-title"><button class="modal-close" data-close-modal>×</button><div class="modal-kicker">SMARTLINK / PLATFORM ENTRY</div><h2 id="entry-title">选择你的进入方式</h2><p class="modal-intro">SmartLink 把商品、商家和交易跟进放在同一条路径里。公开选品无需注册，创始人可以进入云端工作台处理线索。</p><div class="entry-grid"><article class="entry-card"><span class="entry-icon">⌕</span><div><h3>我是消费者</h3><p>浏览精选商品，比较功能和商家信息，提交你的购买需求。</p><button class="button button-accent" data-entry-catalog>开始选品 <span>↗</span></button></div></article><article class="entry-card"><span class="entry-icon">↗</span><div><h3>我是创始人</h3><p>登录经营后台，查看云端线索并推进商家匹配和后续交易。</p><a class="button button-dark" href="admin.html">进入经营后台 <span>↗</span></a></div></article></div><p class="entry-note">首次使用经营后台时，输入创始人邮箱即可收到一次性登录链接。</p></div></div>
     <div class="modal-backdrop" id="lead-modal" hidden><div class="modal lead-modal" role="dialog" aria-modal="true" aria-labelledby="lead-title"><button class="modal-close" data-close-modal>×</button><div class="modal-kicker">SMARTLINK / PURCHASE REQUEST</div><h2 id="lead-title">告诉我们你的购买需求</h2><p class="modal-intro">提交后，我们会在 1 个工作日内完成初步匹配。最终价格、库存和交付时间以商家确认结果为准。</p><form id="lead-form"><input type="hidden" name="product_id" id="lead-product-id" /><div class="form-grid"><label>怎么称呼？<input required name="name" placeholder="你的称呼" /></label><label>联系方式？<input required name="contact_value" placeholder="邮箱、电话或即时通讯账号" /></label><label>你想解决什么问题？<select required name="use_case"><option value="">请选择使用场景</option><option>通话与会议</option><option>拍摄与记录</option><option>运动与户外</option><option>翻译与辅助</option><option>开放式音频</option><option>其他需求</option></select></label><label>所在地区？<input required name="region" placeholder="国家或城市" /></label><label>预算范围？<select name="budget_range"><option value="">暂不确定</option><option>US$100 以下</option><option>US$100–300</option><option>US$300–600</option><option>US$600 以上</option></select></label><label>购买数量？<input required type="number" min="1" value="1" name="quantity" /></label></div><label>补充说明<textarea name="notes" rows="4" placeholder="例如：需要支持中文、希望在某日期前收到……"></textarea></label><label class="consent"><input required type="checkbox" name="consent" /> 我同意 SmartLink 和匹配商家就本次需求联系我。</label><button class="button button-accent form-submit" type="submit">提交购买需求 <span>↗</span></button><p class="form-status" id="form-status" role="status"></p></form></div></div>
     <script src="app.js"></script>
   </body>

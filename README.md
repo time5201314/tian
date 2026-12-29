@@ -1,27 +1,27 @@
 # SmartLink V1
 
-这是 SmartLink 的可分享 MVP 网页。公开页面包含首页、商品目录、商品详情、购买咨询、合作商家和创始人经营后台。\n\n当前可分享预览：[SmartLink V1 预览](https://raw.githack.com/time5201314/tian/main/index.html)
+这是 SmartLink 的可分享 MVP 网页。公开页面包含首页、商品目录、商品详情、购买咨询、合作商家和创始人经营后台。
+
+当前可分享预览：[SmartLink V1 预览](https://raw.githack.com/time5201314/tian/main/index.html)
+
+GitHub Pages 已启用，正式地址为 `https://time5201314.github.io/tian/`。每次推送到 `main` 后，工作流会自动更新网页。
 
 ## 当前数据架构
 
-- 商品和商家目录保存在 `data/products.json` 与 `data/merchants.json`，可以直接部署到 GitHub Pages。
-- `cloud-config.js` 预留 Supabase URL 和匿名 Key。配置后，购买咨询会写入云端 `leads` 表。
-- `supabase-schema.sql` 提供六张核心表和最小 RLS 策略。
-- 未配置 Supabase 时，购买咨询会进入当前浏览器的本地演示存储，方便先验收页面流程。
+- `data/products.json` 与 `data/merchants.json` 是演示目录，真实供应商资料尚待核实。
+- `cloud-config.js` 指向 SmartLink Supabase 项目。当前项目尚未开放网页所需的数据库权限，因此公开页处于目录预览状态，购买咨询会暂停提交。
+- `supabase-schema.sql` 提供六张核心表、RLS 策略和对应数据库权限定义。云端权限尚未应用。
+- 经营后台使用 Supabase Auth。网页不开放公开注册，只有项目中预先开通的创始人账号可以登录。
 
 ## 发布到 GitHub Pages
 
-1. 将仓库设置为公开。
-2. 在仓库 Settings 的 Pages 中选择 `Deploy from a branch`、`main` 和 `/ (root)`。
-3. 页面地址通常是 `https://time5201314.github.io/tian/`。
+1. 仓库保持公开。
+2. GitHub Pages 使用 `GitHub Actions` 来源。
+3. 页面地址是 `https://time5201314.github.io/tian/`。
 
-## 接入云端线索
+## 云端权限状态
 
-1. 在 Supabase 创建项目。
-2. 打开 SQL Editor，执行 `supabase-schema.sql`。
-3. 在 Project Settings / API 复制 Project URL 和 anon public key。
-4. 填入 `cloud-config.js`。
-5. 重新发布网页。
+Supabase 项目地址和 publishable key 已配置。数据库权限需要项目所有者单独决定是否开放。未开放时，网站仅显示演示目录，购买咨询不会写入云端。
 
-生产环境还应为经营后台接入 Supabase Auth，并把商品审核、订单和佣金操作限制到已登录的创始人账号。
+开放前台目录读取和购买线索提交后，仍需在 Supabase Authentication 中预先添加创始人账号，再用该邮箱接收一次性登录链接。后台登录不会自动创建新账号。
 

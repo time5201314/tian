@@ -125,4 +125,21 @@ create policy "public can read published products" on public.products for select
 create policy "public can read active merchants" on public.merchants for select using (qualification_status = 'verified' and cooperation_status = 'active');
 create policy "public can submit leads" on public.leads for insert with check (consent_status = 'granted');
 
+-- The founder workspace uses Supabase Auth. Keep customer contact data out of the public API.
+create policy "authenticated can read leads" on public.leads for select to authenticated using (true);
+create policy "authenticated can update leads" on public.leads for update to authenticated using (true) with check (true);
+create policy "authenticated can read orders" on public.orders for select to authenticated using (true);
+create policy "authenticated can update orders" on public.orders for update to authenticated using (true) with check (true);
+create policy "authenticated can read commissions" on public.commissions for select to authenticated using (true);
+
+-- RLS policies do not grant SQL privileges by themselves. Keep the anonymous
+-- browser role limited to public catalog reads and purchase-lead submission.
+grant usage on schema public to anon, authenticated;
+grant select on public.products to anon, authenticated;
+grant select on public.merchants to anon, authenticated;
+grant insert on public.leads to anon;
+grant select, update on public.leads to authenticated;
+grant select, update on public.orders to authenticated;
+grant select on public.commissions to authenticated;
+
 
